@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-
+import { useAuth, useClerk , } from "@clerk/nextjs";
 
 import { FlameIcon, HomeIcon, PlaySquareIcon } from "lucide-react";
 
@@ -33,7 +33,8 @@ const items = [
 ];
 
 export const MainSection = () => {
-  
+    const {isSignedIn}= useAuth();
+  const clerk= useClerk();
 
   return (
     <SidebarGroup>
@@ -45,7 +46,13 @@ export const MainSection = () => {
                 tooltip={item.title}
                 asChild
                 isActive={false}
-                onClick={() => {}}
+                onClick={(e) => {
+                    if (item.auth && !isSignedIn) {
+                        e.preventDefault();
+                        return clerk.openSignIn();
+                    }
+                    
+                }}
               >
                 <Link prefetch href={item.url} className="flex items-center gap-4">
                   <item.icon />
