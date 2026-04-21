@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-
+import { useAuth, useClerk , } from "@clerk/nextjs";
 import { HistoryIcon, ListVideoIcon, ThumbsUpIcon } from "lucide-react";
 
 import { 
@@ -36,7 +36,8 @@ const items = [
 ];
 
 export const PersonalSection = () => {
-
+const {isSignedIn}= useAuth();
+  const clerk= useClerk();
 
   return (
     <SidebarGroup>
@@ -49,7 +50,12 @@ export const PersonalSection = () => {
                 tooltip={item.title}
                 asChild
                 isActive={false}
-                onClick={() => {}}
+                onClick={(e) => {
+                    if (item.auth && !isSignedIn) {
+                        e.preventDefault();
+                        return clerk.openSignIn();
+                    }
+                }}
               >
                 <Link prefetch href={item.url} className="flex items-center gap-4">
                   <item.icon />
